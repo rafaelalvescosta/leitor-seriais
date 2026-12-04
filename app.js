@@ -27,7 +27,7 @@ const modoTema = () => localStorage.getItem('tema') || 'auto';                  
 const temaAtual = () => { const m = modoTema(); return m === 'auto' ? (mqClaro.matches ? 'claro' : 'escuro') : m; };
 function aplicarTema(t) {
   document.documentElement.dataset.tema = t;
-  document.querySelector('meta[name=theme-color]').content = t === 'claro' ? '#f2f2f7' : '#000000';
+  document.querySelector('meta[name=theme-color]').content = '#0050C3';
 }
 function definirTema(modo) {
   if (modo === 'auto') localStorage.removeItem('tema'); else localStorage.setItem('tema', modo);
@@ -340,7 +340,7 @@ $('fotoIn').onchange = async e => { const fs = [...e.target.files]; e.target.val
 /* ---------- diagnóstico do ecrã (aparece no fim da Configuração) ---------- */
 function medirApp() {
   const d = $('diag');
-  if (d) d.textContent = 'v9 · janela ' + innerWidth + '×' + innerHeight + ' · ecrã ' + screen.width + '×' + screen.height + (navigator.standalone ? ' · app instalada' : ' · no Safari');
+  if (d) d.textContent = 'v10 · janela ' + innerWidth + '×' + innerHeight + ' · ecrã ' + screen.width + '×' + screen.height + (navigator.standalone ? ' · app instalada' : ' · no Safari');
 }
 addEventListener('resize', medirApp); addEventListener('orientationchange', () => setTimeout(medirApp, 200));
 medirApp();

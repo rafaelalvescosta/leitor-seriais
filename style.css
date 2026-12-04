@@ -1,56 +1,68 @@
+/* Lato (marca Zig), dentro da app para funcionar offline */
+@font-face{font-family:Lato;font-weight:400;font-style:normal;font-display:swap;src:url(lib/fonts/lato-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Lato;font-weight:700;font-style:normal;font-display:swap;src:url(lib/fonts/lato-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Lato;font-weight:900;font-style:normal;font-display:swap;src:url(lib/fonts/lato-latin-900-normal.woff2) format("woff2")}
 :root{
-  --bg:#000;--g1:#1c1c1e;--g2:#2c2c2e;--sep:rgba(84,84,88,.55);
-  --txt:#fff;--mut:rgba(235,235,245,.6);--mut2:rgba(235,235,245,.32);
-  --ok:#30d158;--err:#ff453a;--azul:#0a84ff;
-  --ok-bg:#0b2b16;--err-bg:#34110e;
-  --vidro:rgba(44,44,46,.62);--vidro-aviso:rgba(28,28,30,.85);--press:rgba(255,255,255,.12);
-  --sombra:0 12px 32px rgba(0,0,0,.55);--brilho:rgba(255,255,255,.25);--aro:rgba(255,255,255,.08);
-  --toast-bg:rgba(235,235,245,.95);--toast-txt:#000;
+  /* marca Zig: azul #0050C3, marinho #00145F, ciano #00F0FA */
+  --bg:#000B33;--g1:#00145F;--g2:#0B2A82;--sep:rgba(201,216,245,.16);
+  --txt:#fff;--mut:rgba(201,216,245,.8);--mut2:rgba(201,216,245,.44);
+  --ok:#30d158;--err:#ff453a;--azul:#00F0FA;--rotulo:#00F0FA;--btn:#0050C3;
+  --ok-bg:#0b3b22;--err-bg:#4a1218;
+  --vidro:rgba(0,20,95,.66);--vidro-aviso:rgba(0,20,95,.92);--press:rgba(255,255,255,.12);
+  --sombra:0 12px 32px rgba(0,0,20,.6);--brilho:rgba(255,255,255,.22);--aro:rgba(201,216,245,.16);
+  --toast-bg:#E8F1FF;--toast-txt:#00145F;
+  --folha:#00145F;--grupo:#0A2275;--seg:rgba(201,216,245,.14);--seg-sel:#1E3FA0;
   --mono:ui-monospace,"SF Mono",Menlo,monospace;
   --ease-out:cubic-bezier(.23,1,.32,1);
   color-scheme:dark;
 }
 [data-tema="claro"]{
-  --bg:#f2f2f7;--g1:#fff;--g2:#e5e5ea;--sep:rgba(60,60,67,.22);
-  --txt:#000;--mut:rgba(60,60,67,.7);--mut2:rgba(60,60,67,.38);
-  --ok:#28a745;--err:#e0261b;--azul:#007aff;
+  --bg:#EEF4FF;--g1:#fff;--g2:#E3ECFB;--sep:rgba(0,20,95,.12);
+  --txt:#00145F;--mut:rgba(0,20,95,.68);--mut2:rgba(0,20,95,.4);
+  --ok:#1f9d4b;--err:#d92d20;--azul:#0050C3;--rotulo:#0050C3;--btn:#0050C3;
   --ok-bg:#d9f5e0;--err-bg:#ffdcd9;
-  --vidro:rgba(255,255,255,.72);--vidro-aviso:rgba(255,255,255,.9);--press:rgba(0,0,0,.08);
-  --sombra:0 10px 28px rgba(0,0,0,.16);--brilho:rgba(255,255,255,.9);--aro:rgba(0,0,0,.07);
-  --toast-bg:rgba(28,28,30,.95);--toast-txt:#fff;
+  --vidro:rgba(255,255,255,.8);--vidro-aviso:rgba(255,255,255,.94);--press:rgba(0,20,95,.08);
+  --sombra:0 10px 28px rgba(0,20,95,.2);--brilho:rgba(255,255,255,.9);--aro:rgba(0,20,95,.09);
+  --toast-bg:#00145F;--toast-txt:#fff;
+  --folha:#EEF4FF;--grupo:#fff;--seg:rgba(0,20,95,.08);--seg-sel:#fff;
   color-scheme:light;
 }
-/* a barra de estado do iOS (black-translucent) tem texto branco: no modo claro fica numa faixa escura */
-[data-tema="claro"] body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:#000;z-index:80}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.22s;animation-timing-function:var(--ease-out)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;min-height:100%;background:var(--bg);color:var(--txt);font:17px/1.35 -apple-system,"SF Pro Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--txt);font:400 17px/1.35 Lato,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
 svg{width:24px;height:24px;display:block}
 /* a app ocupa o ecrã inteiro; só a lista rola, a barra de baixo fica sempre no fundo */
 /* a página é sempre 2 px mais alta que o ecrã: sem isso o iPhone (app instalada) desenha a janela mais curta e a barra de baixo não chega ao fundo */
-main{min-height:calc(100vh + 2px);max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 6px) 16px calc(112px + env(safe-area-inset-bottom))}
+main{min-height:calc(100vh + 2px);max-width:640px;margin:0 auto;padding:0 16px calc(112px + env(safe-area-inset-bottom))}
 
 /* título grande */
-.topo{display:flex;align-items:center;justify-content:space-between;margin:6px 4px 12px}
-h1{margin:0;font-size:34px;line-height:1.1;font-weight:800;letter-spacing:-.022em}
+/* cabeçalho azul Zig com grafismos do guia (arco ciano em baixo à direita, círculo marinho em cima) */
+.hero{position:relative;overflow:hidden;background:#0050C3;color:#fff;border-radius:0 0 32px 32px;padding:calc(env(safe-area-inset-top) + 12px) 16px 52px}
+.g-circ{position:absolute;right:-46px;top:-70px;width:180px;height:180px;border-radius:50%;background:#00145F}
+.g-circ::after{content:"";position:absolute;inset:-16px;border:1.5px solid rgba(255,255,255,.5);border-radius:50%}
+.g-arco{position:absolute;right:-84px;bottom:-104px;width:250px;height:250px;border-radius:50%;border:28px solid #00F0FA}
+.hero-in{position:relative;z-index:1;max-width:640px;margin:0 auto}
+.hero-lin{display:flex;align-items:center;justify-content:space-between}
+.logo{width:44px;height:30px;flex:none}
+.hero h1{margin:16px 0 0;font-size:38px;line-height:1.05;font-weight:900;letter-spacing:-.028em;color:#fff}
 .dir-topo{display:flex;align-items:center;gap:10px}
-.tema{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--g1);color:var(--txt);transition:transform 160ms ease-out}
+.tema{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.18);color:#fff;transition:transform 160ms ease-out}
 .tema:active{transform:scale(.94)}
-.contador{min-width:44px;height:34px;padding:0 14px;display:grid;place-items:center;border-radius:17px;background:var(--g1);font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;transition:transform 200ms var(--ease-out)}
+.contador{min-width:44px;height:34px;padding:0 14px;display:grid;place-items:center;border-radius:17px;background:rgba(255,255,255,.18);color:#fff;font-size:19px;font-weight:900;font-variant-numeric:tabular-nums;transition:transform 200ms var(--ease-out)}
 .contador.pop{transform:scale(1.14);transition-duration:70ms}
 
 /* câmara */
-.cam{position:relative;border-radius:28px;overflow:hidden;background:var(--g1);aspect-ratio:4/3;box-shadow:0 0 0 1px rgba(255,255,255,.06)}
+.cam{position:relative;margin-top:-30px;z-index:2;border-radius:28px;overflow:hidden;background:var(--g1);aspect-ratio:4/3;box-shadow:0 0 0 1px var(--aro),0 14px 30px rgba(0,20,95,.25)}
 video{width:100%;height:100%;object-fit:cover;display:block}
 .mira{position:absolute;inset:16% 11%;pointer-events:none}
-.mira i{position:absolute;width:34px;height:34px;border:4px solid var(--mut2);transition:border-color 160ms ease-out}
-.cam.ativa .mira i{border-color:rgba(255,255,255,.92);filter:drop-shadow(0 1px 3px rgba(0,0,0,.45))}
+.mira i{position:absolute;width:34px;height:34px;border:4px solid var(--azul);opacity:.55;transition:border-color 160ms ease-out}
+.cam.ativa .mira i{border-color:#fff;opacity:1;filter:drop-shadow(0 1px 3px rgba(0,0,0,.45))}
 .mira i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0;border-top-left-radius:16px}
 .mira i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0;border-top-right-radius:16px}
 .mira i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0;border-bottom-left-radius:16px}
 .mira i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0;border-bottom-right-radius:16px}
-.iniciar{white-space:nowrap;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);min-height:54px;padding:0 30px;border-radius:27px;background:var(--azul);color:#fff;font-size:19px;font-weight:600;transition:transform 160ms ease-out,opacity 160ms ease-out}
+.iniciar{white-space:nowrap;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);min-height:54px;padding:0 30px;border-radius:27px;background:var(--btn);color:#fff;font-size:19px;font-weight:700;transition:transform 160ms ease-out,opacity 160ms ease-out}
 .iniciar:active{transform:translate(-50%,-50%) scale(.97)}
 .cam.ativa .iniciar{opacity:0;pointer-events:none;transform:translate(-50%,-50%) scale(.96)}
 .aviso{position:absolute;left:12px;right:12px;bottom:12px;padding:12px 14px;border-radius:16px;background:var(--vidro-aviso);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);font-size:15px}
@@ -71,8 +83,8 @@ video{width:100%;height:100%;object-fit:cover;display:block}
 .ultimo.ok .u-ic{background:var(--ok);color:#03210c}
 .ultimo.dup .u-ic{background:var(--err);color:#fff}
 .u-tx{min-width:0}
-.u-lb{font-size:12px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
-.u-sr{font:700 22px/1.2 var(--mono);letter-spacing:-.01em;word-break:break-all}
+.u-lb{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--rotulo)}
+.u-sr{font:700 17px/1.2 var(--mono);letter-spacing:-.03em;word-break:break-all}
 
 /* escrever à mão */
 .manual{display:flex;gap:10px;margin:12px 0 20px}
@@ -124,7 +136,7 @@ video{width:100%;height:100%;object-fit:cover;display:block}
 
 .toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:12px 20px;border-radius:22px;background:var(--toast-bg);color:var(--toast-txt);font-size:16px;font-weight:600;z-index:70;white-space:nowrap;animation:toast 180ms var(--ease-out)}
 @keyframes toast{from{opacity:0;transform:translateX(-50%) translateY(8px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
-.versao{position:fixed;top:calc(4px + env(safe-area-inset-top));right:10px;font-size:10px;color:var(--mut2);pointer-events:none}
+.versao{position:fixed;z-index:5;top:calc(3px + env(safe-area-inset-top));right:10px;font-size:10px;color:rgba(255,255,255,.55);pointer-events:none}
 .hapt{position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
 [hidden]{display:none!important}
 
@@ -143,8 +155,6 @@ video{width:100%;height:100%;object-fit:cover;display:block}
 }
 
 /* ---------- configuração (folha por baixo) ---------- */
-:root{--folha:#1c1c1e;--grupo:#2c2c2e;--seg:rgba(118,118,128,.24);--seg-sel:#636366}
-[data-tema="claro"]{--folha:#f2f2f7;--grupo:#fff;--seg:rgba(118,118,128,.14);--seg-sel:#fff}
 .cfg{position:fixed;inset:0;z-index:90;visibility:hidden;pointer-events:none;transition:visibility 0s linear 320ms}
 .cfg.aberto{visibility:visible;pointer-events:auto;transition:none}
 .cfg-scrim{position:absolute;inset:0;background:rgba(0,0,0,.45);opacity:0;transition:opacity 260ms var(--ease-out)}
@@ -152,10 +162,10 @@ video{width:100%;height:100%;object-fit:cover;display:block}
 .cfg-folha{position:absolute;left:0;right:0;bottom:0;max-width:640px;margin:0 auto;max-height:90%;display:flex;flex-direction:column;border-radius:28px 28px 0 0;background:var(--folha);transform:translateY(100%);transition:transform 320ms cubic-bezier(.32,.72,0,1);box-shadow:0 -8px 40px rgba(0,0,0,.35)}
 .cfg.aberto .cfg-folha{transform:translateY(0)}
 .cfg-topo{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 8px}
-.cfg-topo h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.015em}
+.cfg-topo h2{margin:0;font-size:22px;font-weight:900;letter-spacing:-.02em}
 .cfg-ok{height:44px;padding:0 6px;color:var(--azul);font-weight:600;font-size:17px}
 .cfg-corpo{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 16px calc(20px + env(safe-area-inset-bottom))}
-.cfg-corpo h3{margin:18px 6px 8px;font-size:13px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}
+.cfg-corpo h3{margin:18px 6px 8px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--rotulo)}
 .grupo{border-radius:16px;background:var(--grupo);overflow:hidden}
 .grupo>*{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;padding:0 16px;text-align:left;font-size:17px;transition:background 160ms ease-out}
 .grupo>*+*{border-top:.5px solid var(--sep)}
@@ -184,7 +194,7 @@ video{width:100%;height:100%;object-fit:cover;display:block}
 h1{min-width:0}
 .lote-btn{display:flex;align-items:center;gap:6px;max-width:100%;font:inherit;letter-spacing:inherit;color:inherit;text-align:left;transition:opacity 160ms ease-out}
 .lote-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lote-btn svg{flex:none;width:22px;height:22px;fill:none;stroke:var(--azul);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.lote-btn svg{flex:none;width:22px;height:22px;fill:none;stroke:#00F0FA;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .lote-btn:active{opacity:.55}
 .topo{gap:10px}
 .desfazer{margin-left:auto;flex:none;height:40px;padding:0 14px;border-radius:20px;background:var(--g2);color:var(--azul);font-weight:600;font-size:15px;transition:transform 160ms ease-out,background 160ms ease-out}
@@ -204,3 +214,7 @@ h1{min-width:0}
 .lote-ic:active{background:var(--press)}
 .botao-grupo{margin-top:12px;width:100%;min-height:52px;border-radius:16px;background:var(--grupo);color:var(--azul);font-size:17px;font-weight:600;transition:background 160ms ease-out}
 .botao-grupo:active{background:var(--press)}
+
+/* títulos em Lato Black */
+.cfg-topo h2,.contador{font-family:Lato,sans-serif}
+.cfg-topo h2{font-weight:900}
