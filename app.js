@@ -1,17 +1,25 @@
 (() => {
 'use strict';
 const $ = id => document.getElementById(id);
-const KEY = 'seriais-v1';
-let itens = [];
-try { itens = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { itens = []; }
-const guardar = () => localStorage.setItem(KEY, JSON.stringify(itens));
+const KEY = 'seriais-v1', LOTES_KEY = 'lotes-v1';
+let estado;
+try { estado = JSON.parse(localStorage.getItem(LOTES_KEY)); } catch { estado = null; }
+if (!estado || !Array.isArray(estado.lotes) || !estado.lotes.length) {
+  let velhos = []; try { velhos = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch {}
+  estado = { atual: 1, prox: 2, lotes: [{ id: 1, nome: 'Lote 1', itens: velhos }] };
+}
+const lote = () => estado.lotes.find(l => l.id === estado.atual) || estado.lotes[0];
+let itens = lote().itens;
+const hist = [];                                                   // o que entrou em cada ação, para o Desfazer
+const guardar = () => { lote().itens = itens; localStorage.setItem(LOTES_KEY, JSON.stringify(estado)); };
 
 /* ---------- configuração guardada ---------- */
 const CFG_KEY = 'cfg-v1';
-const cfg = Object.assign({ sep: 'linha', som: true, dup: true, ligado: true }, (() => { try { return JSON.parse(localStorage.getItem(CFG_KEY) || '{}'); } catch { return {}; } })());
+const cfg = Object.assign({ sep: 'linha', som: true, dup: true, ligado: true, ordem: 'recente', pre: '', suf: '' }, (() => { try { return JSON.parse(localStorage.getItem(CFG_KEY) || '{}'); } catch { return {}; } })());
 const salvarCfg = () => localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
 const SEPS = { linha: '\n', virgula: ',', pontovirgula: ';', tab: '\t' };
 const sepChar = () => SEPS[cfg.sep] || '\n';
+const fmt = s => (cfg.pre || '') + s + (cfg.suf || '');
 
 /* ---------- tema claro / escuro / automático ---------- */
 const mqClaro = matchMedia('(prefers-color-scheme: light)');
@@ -94,7 +102,8 @@ const hora = ts => new Date(ts).toLocaleTimeString('pt-PT', { hour: '2-digit', m
 function desenhar(novo) {
   const ol = $('lista'); ol.textContent = '';
   const n = itens.length;
-  for (let i = n - 1; i >= 0; i--) {              // mais recente no topo
+  for (let k = 0; k < n; k++) {
+    const i = cfg.ordem === 'antigo' ? k : n - 1 - k;              // por defeito, o mais recente no topo
     const it = itens[i], li = document.createElement('li');
     if (novo && i === n - 1) li.className = 'novo';
     li.innerHTML = '<span class="n"></span><span class="s"></span><span class="t"></span><button class="x" aria-label="Apagar">×</button>';
@@ -107,12 +116,14 @@ function desenhar(novo) {
   const c = $('contador'); c.textContent = n; c.setAttribute('aria-label', n + (n === 1 ? ' lido' : ' lidos'));
   if (novo) { c.classList.add('pop'); setTimeout(() => c.classList.remove('pop'), 180); }
   $('vazio').hidden = n > 0;
+  $('desfazer').hidden = !hist.length;
+  $('loteNome').textContent = lote().nome;
 }
 function adicionar(codigo) {
   const s = String(codigo).trim().replace(/[\r\n]+/g, ' ');
   if (!s) return false;
   if (cfg.dup && itens.some(x => x.s === s)) { bip('dup'); flash('dup', s); return false; }
-  itens.push({ s, t: Date.now() });
+  itens.push({ s, t: Date.now() }); hist.push([s]);
   guardar(); desenhar(true); bip('ok'); flash('ok', s);
   return true;
 }
@@ -316,8 +327,9 @@ async function importarFotos(files) {
     }
   } finally { lendoFoto = false; $('toast').hidden = true; }
   let novos = 0, rep = 0, ultimoNovo = '';
-  for (const s of todos) { if (cfg.dup && itens.some(x => x.s === s)) rep++; else { itens.push({ s, t: Date.now() }); novos++; ultimoNovo = s; } }
-  if (novos) { guardar(); desenhar(true); }
+  const entrou = [];
+  for (const s of todos) { if (cfg.dup && itens.some(x => x.s === s)) rep++; else { itens.push({ s, t: Date.now() }); entrou.push(s); novos++; ultimoNovo = s; } }
+  if (novos) { hist.push(entrou); guardar(); desenhar(true); }
   if (novos) { bip('ok'); flash('ok', rep ? rep + (rep === 1 ? ' já estava na lista' : ' já estavam na lista') : ultimoNovo, '+' + novos + (novos === 1 ? ' LIDO' : ' LIDOS')); }
   else if (rep) { bip('dup'); flash('dup', 'Todos já estavam na lista', 'JÁ LIDOS'); }
   else { bip('dup'); flash('dup', 'Tenta com mais luz ou mais perto', 'NADA LIDO'); }
@@ -325,15 +337,10 @@ async function importarFotos(files) {
 $('foto').onclick = () => { if (!lendoFoto) $('fotoIn').click(); };
 $('fotoIn').onchange = async e => { const fs = [...e.target.files]; e.target.value = ''; await importarFotos(fs); };
 
-/* ---------- altura do ecrã (a app instalada no iPhone mede a janela mais curta que o ecrã) ---------- */
+/* ---------- diagnóstico do ecrã (aparece no fim da Configuração) ---------- */
 function medirApp() {
-  const app = document.querySelector('.app');
-  if (navigator.standalone) {
-    const maior = Math.max(screen.width, screen.height), menor = Math.min(screen.width, screen.height);
-    app.style.height = (innerHeight >= innerWidth ? maior : menor) + 'px';
-  } else app.style.height = '';
   const d = $('diag');
-  if (d) d.textContent = 'v8 · janela ' + innerWidth + '×' + innerHeight + ' · ecrã ' + screen.width + '×' + screen.height + (navigator.standalone ? ' · app instalada' : ' · no Safari');
+  if (d) d.textContent = 'v9 · janela ' + innerWidth + '×' + innerHeight + ' · ecrã ' + screen.width + '×' + screen.height + (navigator.standalone ? ' · app instalada' : ' · no Safari');
 }
 addEventListener('resize', medirApp); addEventListener('orientationchange', () => setTimeout(medirApp, 200));
 medirApp();
@@ -343,10 +350,12 @@ const folha = $('cfg');
 function pintarCfg() {
   document.querySelectorAll('#grpSep button').forEach(b => b.classList.toggle('sel', b.dataset.sep === cfg.sep));
   document.querySelectorAll('#segTema button').forEach(b => b.classList.toggle('sel', b.dataset.modo === modoTema()));
+  document.querySelectorAll('#segOrdem button').forEach(b => b.classList.toggle('sel', b.dataset.ordem === cfg.ordem));
+  $('cfgPre').value = cfg.pre; $('cfgSuf').value = cfg.suf;
   $('cfgSom').checked = cfg.som; $('cfgDup').checked = cfg.dup; $('cfgLigado').checked = cfg.ligado;
   const vis = s => s.replace(/\n/g, '↵').replace(/\t/g, '⇥');
   const ex = ['861965075016800', '861965075016801', '861965075016802'];
-  $('prevSep').textContent = vis(ex.join(sepChar()) + (cfg.sep === 'linha' ? '\n' : ''));
+  $('prevSep').textContent = vis(ex.map(fmt).join(sepChar()) + (cfg.sep === 'linha' ? '\n' : ''));
   medirApp();
 }
 function abrirCfg() { pintarCfg(); folha.classList.add('aberto'); folha.setAttribute('aria-hidden', 'false'); setTimeout(() => $('cfgFechar').focus({ preventScroll: true }), 50); }
@@ -357,9 +366,63 @@ $('cfgScrim').onclick = fecharCfg;
 addEventListener('keydown', e => { if (e.key === 'Escape' && folha.classList.contains('aberto')) fecharCfg(); });
 document.querySelectorAll('#grpSep button').forEach(b => b.onclick = () => { cfg.sep = b.dataset.sep; salvarCfg(); pintarCfg(); });
 document.querySelectorAll('#segTema button').forEach(b => b.onclick = () => { definirTema(b.dataset.modo); pintarCfg(); });
+document.querySelectorAll('#segOrdem button').forEach(b => b.onclick = () => { cfg.ordem = b.dataset.ordem; salvarCfg(); pintarCfg(); desenhar(); });
+$('cfgPre').oninput = e => { cfg.pre = e.target.value; salvarCfg(); pintarCfg2(); };
+$('cfgSuf').oninput = e => { cfg.suf = e.target.value; salvarCfg(); pintarCfg2(); };
+function pintarCfg2() { const vis = s => s.replace(/\n/g, '↵').replace(/\t/g, '⇥'); $('prevSep').textContent = vis(['861965075016800', '861965075016801', '861965075016802'].map(fmt).join(sepChar()) + (cfg.sep === 'linha' ? '\n' : '')); }
 $('cfgSom').onchange = e => { cfg.som = e.target.checked; salvarCfg(); if (cfg.som) bip('ok'); };
 $('cfgDup').onchange = e => { cfg.dup = e.target.checked; salvarCfg(); };
 $('cfgLigado').onchange = e => { cfg.ligado = e.target.checked; salvarCfg(); if (cfg.ligado) manterLigado(); else soltarLigado(); };
+
+/* ---------- desfazer ---------- */
+$('desfazer').onclick = () => {
+  const g = hist.pop(); if (!g) return;
+  let tirados = 0;
+  for (const s of g) { const i = itens.map(x => x.s).lastIndexOf(s); if (i >= 0) { itens.splice(i, 1); tirados++; } }
+  guardar(); desenhar();
+  const u = $('ultimo'); u.className = 'ultimo'; u.querySelector('.u-ic').innerHTML = ''; u.querySelector('.u-lb').textContent = 'Desfeito';
+  $('uSerial').textContent = tirados + (tirados === 1 ? ' leitura retirada' : ' leituras retiradas');
+  toast('Desfeito: ' + tirados);
+};
+
+/* ---------- lotes ---------- */
+const fLotes = $('lotes');
+function pintarLotes() {
+  const g = $('lotesLista'); g.textContent = '';
+  for (const l of estado.lotes) {
+    const row = document.createElement('div'); row.className = 'lote-row' + (l.id === estado.atual ? ' sel' : '');
+    row.innerHTML = '<button class="lote-sel"><span></span><em></em><i></i></button><button class="lote-ic ren" aria-label="Renomear"><svg><use href="#i-lapis"/></svg></button><button class="lote-ic del" aria-label="Apagar"><svg><use href="#i-trash"/></svg></button>';
+    row.querySelector('span').textContent = l.nome;
+    row.querySelector('em').textContent = l.itens.length + (l.itens.length === 1 ? ' serial' : ' seriais');
+    row.querySelector('.lote-sel').onclick = () => { mudarLote(l.id); fecharLotes(); };
+    row.querySelector('.ren').onclick = () => { const n = (prompt('Nome do lote', l.nome) || '').trim().slice(0, 40); if (n) { l.nome = n; guardar(); desenhar(); pintarLotes(); } };
+    row.querySelector('.del').onclick = () => {
+      if (estado.lotes.length === 1) { toast('Tem de ficar pelo menos um lote'); return; }
+      if (!confirm('Apagar o lote «' + l.nome + '» e os seus ' + l.itens.length + ' seriais?')) return;
+      estado.lotes = estado.lotes.filter(x => x.id !== l.id);
+      if (estado.atual === l.id) { estado.atual = estado.lotes[0].id; itens = lote().itens; hist.length = 0; }
+      guardar(); desenhar(); pintarLotes();
+    };
+    g.appendChild(row);
+  }
+}
+function mudarLote(id) {
+  if (id === estado.atual) return;
+  guardar(); estado.atual = id; itens = lote().itens; hist.length = 0;
+  const u = $('ultimo'); u.className = 'ultimo'; u.querySelector('.u-ic').innerHTML = ''; u.querySelector('.u-lb').textContent = 'Último'; $('uSerial').textContent = 'à espera…';
+  ultimo = ''; guardar(); desenhar();
+}
+function abrirLotes() { pintarLotes(); fLotes.classList.add('aberto'); fLotes.setAttribute('aria-hidden', 'false'); setTimeout(() => $('lotesFechar').focus({ preventScroll: true }), 50); }
+function fecharLotes() { fLotes.classList.remove('aberto'); fLotes.setAttribute('aria-hidden', 'true'); $('loteBtn').focus({ preventScroll: true }); }
+$('loteBtn').onclick = abrirLotes;
+$('lotesFechar').onclick = fecharLotes;
+$('lotesScrim').onclick = fecharLotes;
+$('loteNovo').onclick = () => {
+  const n = (prompt('Nome do novo lote', 'Lote ' + estado.prox) || '').trim().slice(0, 40); if (!n) return;
+  const novo = { id: estado.prox++, nome: n, itens: [] }; estado.lotes.push(novo);
+  guardar(); mudarLote(novo.id); fecharLotes();
+};
+addEventListener('keydown', e => { if (e.key === 'Escape' && fLotes.classList.contains('aberto')) fecharLotes(); });
 
 /* ---------- escrever à mão ---------- */
 $('manual').onsubmit = e => {
@@ -370,13 +433,14 @@ $('manual').onsubmit = e => {
 };
 
 /* ---------- exportar ---------- */
-const texto = () => itens.map(x => x.s).join(sepChar()) + (cfg.sep === 'linha' && itens.length ? '\n' : '');
+const texto = () => itens.map(x => fmt(x.s)).join(sepChar()) + (cfg.sep === 'linha' && itens.length ? '\n' : '');
 const carimbo = () => { const d = new Date(), p = n => String(n).padStart(2, '0');
   return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`; };
 
+const nomeArq = () => 'seriais_' + (lote().nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'lote') + '_' + carimbo();
 async function copiar() {
   if (!itens.length) return toast('Lista vazia');
-  const t = itens.map(x => x.s).join(sepChar());
+  const t = itens.map(x => fmt(x.s)).join(sepChar());
   try { await navigator.clipboard.writeText(t); }
   catch {
     const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta);
@@ -398,7 +462,7 @@ async function entregar(blob, nome) {
 
 function exportarTxt() {
   if (!itens.length) return toast('Lista vazia');
-  entregar(new Blob([texto()], { type: 'text/plain' }), `seriais_${carimbo()}.txt`);
+  entregar(new Blob([texto()], { type: 'text/plain' }), `${nomeArq()}.txt`);
 }
 
 /* xlsx mínimo: zip sem compressão + XML */
@@ -437,7 +501,7 @@ function exportarXlsx() {
     ['xl/_rels/workbook.xml.rels', X + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'],
     ['xl/worksheets/sheet1.xml', X + `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="6" customWidth="1"/><col min="2" max="2" width="24" customWidth="1"/><col min="3" max="3" width="22" customWidth="1"/></cols><sheetData>${linhas}</sheetData></worksheet>`]
   ]);
-  entregar(blob, `seriais_${carimbo()}.xlsx`);
+  entregar(blob, `${nomeArq()}.xlsx`);
 }
 
 $('copiar').onclick = copiar;
@@ -445,10 +509,10 @@ $('txt').onclick = exportarTxt;
 $('xlsx').onclick = exportarXlsx;
 $('limpar').onclick = () => {
   if (!itens.length) return;
-  if (confirm('Apagar as ' + itens.length + ' leituras?')) { itens = []; guardar(); desenhar(); }
+  if (confirm('Apagar as ' + itens.length + ' leituras do lote «' + lote().nome + '»?')) { itens = []; hist.length = 0; guardar(); desenhar(); }
 };
 
 desenhar();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
-window.__leitor = { adicionar, itens: () => itens, zip, exportarXlsx, importarFotos };   // para testes
+window.__leitor = { adicionar, itens: () => itens, estado: () => estado, zip, exportarXlsx, importarFotos };   // para testes
 })();

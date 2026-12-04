@@ -24,13 +24,12 @@
 [data-tema="claro"] body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:#000;z-index:80}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.22s;animation-timing-function:var(--ease-out)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg);color:var(--txt);font:17px/1.35 -apple-system,"SF Pro Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--txt);font:17px/1.35 -apple-system,"SF Pro Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
 svg{width:24px;height:24px;display:block}
 /* a app ocupa o ecrã inteiro; só a lista rola, a barra de baixo fica sempre no fundo */
-.app{position:fixed;left:0;right:0;top:0;height:100%}
-.rolagem{height:100%;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-main{max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 6px) 16px calc(112px + env(safe-area-inset-bottom))}
+/* a página é sempre 2 px mais alta que o ecrã: sem isso o iPhone (app instalada) desenha a janela mais curta e a barra de baixo não chega ao fundo */
+main{min-height:calc(100vh + 2px);max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 6px) 16px calc(112px + env(safe-area-inset-bottom))}
 
 /* título grande */
 .topo{display:flex;align-items:center;justify-content:space-between;margin:6px 4px 12px}
@@ -99,7 +98,7 @@ video{width:100%;height:100%;object-fit:cover;display:block}
 .vazio{color:var(--mut2);text-align:center;margin:36px 0 0;font-size:15px}
 
 /* barra flutuante de ações */
-.acoes{position:absolute;left:14px;right:14px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:612px;margin:0 auto;display:flex;padding:6px;border-radius:30px;z-index:20;box-shadow:inset 0 .5px 0 var(--brilho),0 0 0 .5px var(--aro),var(--sombra)}
+.acoes{position:fixed;left:14px;right:14px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:612px;margin:0 auto;display:flex;padding:6px;border-radius:30px;z-index:20;box-shadow:inset 0 .5px 0 var(--brilho),0 0 0 .5px var(--aro),var(--sombra)}
 .acoes button{flex:1;min-height:58px;border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--azul);transition:transform 160ms ease-out,background 160ms ease-out}
 .acoes button span{font-size:12px;font-weight:600;letter-spacing:.01em}
 .acoes button:active{transform:scale(.96);background:var(--press)}
@@ -180,3 +179,28 @@ video{width:100%;height:100%;object-fit:cover;display:block}
   .cfg.aberto .cfg-folha{opacity:1}
   .sw::after{transition:none}
 }
+
+/* ---------- lotes, desfazer, texto à volta ---------- */
+h1{min-width:0}
+.lote-btn{display:flex;align-items:center;gap:6px;max-width:100%;font:inherit;letter-spacing:inherit;color:inherit;text-align:left;transition:opacity 160ms ease-out}
+.lote-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lote-btn svg{flex:none;width:22px;height:22px;fill:none;stroke:var(--azul);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.lote-btn:active{opacity:.55}
+.topo{gap:10px}
+.desfazer{margin-left:auto;flex:none;height:40px;padding:0 14px;border-radius:20px;background:var(--g2);color:var(--azul);font-weight:600;font-size:15px;transition:transform 160ms ease-out,background 160ms ease-out}
+.desfazer:active{transform:scale(.96);background:var(--press)}
+.linha-in span{flex:none;margin-right:14px}
+.linha-in input{flex:1;min-width:0;height:44px;border:0;background:none;color:var(--txt);font:600 17px var(--mono);text-align:right;outline:none;-webkit-user-select:text;user-select:text}
+.linha-in input::placeholder{color:var(--mut2);font-weight:400}
+.lote-row{padding:0!important;align-items:stretch!important}
+.lote-sel{flex:1;display:flex;align-items:center;gap:10px;min-height:56px;padding:0 6px 0 16px;text-align:left;font-size:17px;min-width:0}
+.lote-sel span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lote-sel em{font-style:normal;color:var(--mut);font-size:15px;font-variant-numeric:tabular-nums}
+.lote-sel i{font-style:normal;font-weight:800;color:var(--azul);width:22px}
+.lote-row.sel .lote-sel i::before{content:"\2713"}
+.lote-ic{width:48px;display:grid;place-items:center;color:var(--azul);font-size:20px}
+.lote-ic svg{width:20px;height:20px}
+.lote-ic.del{color:var(--err)}
+.lote-ic:active{background:var(--press)}
+.botao-grupo{margin-top:12px;width:100%;min-height:52px;border-radius:16px;background:var(--grupo);color:var(--azul);font-size:17px;font-weight:600;transition:background 160ms ease-out}
+.botao-grupo:active{background:var(--press)}
