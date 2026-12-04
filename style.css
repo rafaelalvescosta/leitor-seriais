@@ -5,9 +5,9 @@
 :root{
   /* marca Zig: azul #0050C3, marinho #00145F, ciano #00F0FA */
   --bg:#000B33;--g1:#00145F;--g2:#0B2A82;--sep:rgba(201,216,245,.16);
-  --txt:#fff;--mut:rgba(201,216,245,.8);--mut2:rgba(201,216,245,.44);
-  --ok:#30d158;--err:#ff453a;--azul:#00F0FA;--rotulo:#00F0FA;--btn:#0050C3;
-  --ok-bg:#0b3b22;--err-bg:#4a1218;
+  --txt:#fff;--mut:rgba(201,216,245,.8);--mut2:rgba(201,216,245,.66);
+  --ok:#30d158;--err:#ff7b72;--azul:#00F0FA;--rotulo:#00F0FA;--btn:#0050C3;
+  --zig-azul:#0050C3;--zig-marinho:#00145F;--zig-ciano:#00F0FA;--ok-bg:#0b3b22;--err-bg:#4a1218;
   --vidro:rgba(0,20,95,.66);--vidro-aviso:rgba(0,20,95,.92);--press:rgba(255,255,255,.12);
   --sombra:0 12px 32px rgba(0,0,20,.6);--brilho:rgba(255,255,255,.22);--aro:rgba(201,216,245,.16);
   --toast-bg:#E8F1FF;--toast-txt:#00145F;
@@ -18,7 +18,7 @@
 }
 [data-tema="claro"]{
   --bg:#EEF4FF;--g1:#fff;--g2:#E3ECFB;--sep:rgba(0,20,95,.12);
-  --txt:#00145F;--mut:rgba(0,20,95,.68);--mut2:rgba(0,20,95,.4);
+  --txt:#00145F;--mut:rgba(0,20,95,.68);--mut2:rgba(0,20,95,.62);
   --ok:#1f9d4b;--err:#d92d20;--azul:#0050C3;--rotulo:#0050C3;--btn:#0050C3;
   --ok-bg:#d9f5e0;--err-bg:#ffdcd9;
   --vidro:rgba(255,255,255,.8);--vidro-aviso:rgba(255,255,255,.94);--press:rgba(0,20,95,.08);
@@ -38,11 +38,11 @@ main{min-height:calc(100vh + 2px);max-width:640px;margin:0 auto;padding:0 16px c
 
 /* título grande */
 /* cabeçalho azul Zig com grafismos do guia (arco ciano em baixo à direita, círculo marinho em cima) */
-.hero{position:relative;overflow:hidden;background:#0050C3;color:#fff;border-radius:0 0 32px 32px;padding:calc(env(safe-area-inset-top) + 12px) 16px 52px}
-.g-circ{position:absolute;right:-46px;top:-70px;width:180px;height:180px;border-radius:50%;background:#00145F}
+.hero{position:relative;overflow:hidden;background:var(--zig-azul);color:#fff;border-radius:0 0 32px 32px;padding:calc(env(safe-area-inset-top) + 12px) 16px 52px}
+.g-circ{position:absolute;right:-46px;top:-70px;width:180px;height:180px;border-radius:50%;background:var(--zig-marinho)}
 .g-circ::after{content:"";position:absolute;inset:-16px;border:1.5px solid rgba(255,255,255,.5);border-radius:50%}
-.g-arco{position:absolute;right:-84px;bottom:-104px;width:250px;height:250px;border-radius:50%;border:28px solid #00F0FA}
-.hero-in{position:relative;z-index:1;max-width:640px;margin:0 auto}
+.g-arco{position:absolute;right:-84px;bottom:-104px;width:250px;height:250px;border-radius:50%;border:28px solid var(--zig-ciano)}
+.hero-in{position:relative;z-index:4;max-width:640px;margin:0 auto}
 .hero-lin{display:flex;align-items:center;justify-content:space-between}
 .logo{width:44px;height:30px;flex:none}
 .hero h1{margin:16px 0 0;font-size:38px;line-height:1.05;font-weight:900;letter-spacing:-.028em;color:#fff}
@@ -194,7 +194,7 @@ video{width:100%;height:100%;object-fit:cover;display:block}
 h1{min-width:0}
 .lote-btn{display:flex;align-items:center;gap:6px;max-width:100%;font:inherit;letter-spacing:inherit;color:inherit;text-align:left;transition:opacity 160ms ease-out}
 .lote-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lote-btn svg{flex:none;width:22px;height:22px;fill:none;stroke:#00F0FA;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.lote-btn svg{flex:none;width:22px;height:22px;fill:none;stroke:var(--zig-ciano);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .lote-btn:active{opacity:.55}
 .topo{gap:10px}
 .desfazer{margin-left:auto;flex:none;height:40px;padding:0 14px;border-radius:20px;background:var(--g2);color:var(--azul);font-weight:600;font-size:15px;transition:transform 160ms ease-out,background 160ms ease-out}
@@ -222,6 +222,14 @@ h1{min-width:0}
 /* ajustes e contador sempre visíveis (fixos), em branco para se verem em qualquer fundo */
 .dir-topo{position:fixed;z-index:30;top:calc(env(safe-area-inset-top) + 10px);right:max(16px,calc((100vw - 640px)/2 + 16px));gap:8px}
 .hero-lin{min-height:44px}
-.dir-topo .tema{background:#fff;color:#0050C3;box-shadow:0 2px 10px rgba(0,20,95,.35)}
-.dir-topo .contador{background:#00F0FA;color:#00145F;height:44px;border-radius:22px;box-shadow:0 2px 10px rgba(0,20,95,.35)}
+.dir-topo .tema{background:#fff;color:var(--zig-azul);box-shadow:0 2px 10px rgba(0,20,95,.35)}
+.dir-topo .contador{background:var(--zig-ciano);color:var(--zig-marinho);height:44px;border-radius:22px;box-shadow:0 2px 10px rgba(0,20,95,.35)}
 .versao{display:none}
+
+/* P2: barra de vidro atrás dos botões fixos quando a página rola; foco visível */
+.barra-topo{position:fixed;z-index:3;top:0;left:0;right:0;height:calc(env(safe-area-inset-top) + 64px);background:var(--vidro-aviso);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 .5px 0 var(--aro);opacity:0;pointer-events:none;transition:opacity 180ms ease-out}
+body.rolado .barra-topo{opacity:1}
+@media (prefers-reduced-transparency:reduce){.barra-topo{background:var(--g1);-webkit-backdrop-filter:none;backdrop-filter:none}}
+button:focus-visible,.cfg-ok:focus-visible,.lote-sel:focus-visible,.seg button:focus-visible,[role=button]:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+.dir-topo .tema:focus-visible{outline-color:var(--zig-ciano)}
+.sw:focus-visible{outline:3px solid var(--azul);outline-offset:3px}

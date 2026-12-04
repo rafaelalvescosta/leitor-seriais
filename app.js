@@ -340,7 +340,7 @@ $('fotoIn').onchange = async e => { const fs = [...e.target.files]; e.target.val
 /* ---------- diagnóstico do ecrã (aparece no fim da Configuração) ---------- */
 function medirApp() {
   const d = $('diag');
-  if (d) d.textContent = 'v11 · janela ' + innerWidth + '×' + innerHeight + ' · ecrã ' + screen.width + '×' + screen.height + (navigator.standalone ? ' · app instalada' : ' · no Safari');
+  if (d) d.textContent = 'v12 · janela ' + innerWidth + '×' + innerHeight + ' · ecrã ' + screen.width + '×' + screen.height + (navigator.standalone ? ' · app instalada' : ' · no Safari');
 }
 addEventListener('resize', medirApp); addEventListener('orientationchange', () => setTimeout(medirApp, 200));
 medirApp();
@@ -358,8 +358,10 @@ function pintarCfg() {
   $('prevSep').textContent = vis(ex.map(fmt).join(sepChar()) + (cfg.sep === 'linha' ? '\n' : ''));
   medirApp();
 }
-function abrirCfg() { pintarCfg(); folha.classList.add('aberto'); folha.setAttribute('aria-hidden', 'false'); setTimeout(() => $('cfgFechar').focus({ preventScroll: true }), 50); }
-function fecharCfg() { folha.classList.remove('aberto'); folha.setAttribute('aria-hidden', 'true'); $('ajustes').focus({ preventScroll: true }); }
+function fundoInerte(v) { for (const s of ['.rolagem', '.acoes']) { const e = document.querySelector(s); if (e) e.inert = v; } }
+function abrirCfg() { fundoInerte(true); pintarCfg(); folha.classList.add('aberto'); folha.setAttribute('aria-hidden', 'false'); setTimeout(() => $('cfgFechar').focus({ preventScroll: true }), 50); }
+function fecharCfg() { fundoInerte(false); folha.classList.remove('aberto'); folha.setAttribute('aria-hidden', 'true'); $('ajustes').focus({ preventScroll: true }); }
+addEventListener('scroll', () => document.body.classList.toggle('rolado', scrollY > 90), { passive: true });
 $('ajustes').onclick = abrirCfg;
 $('cfgFechar').onclick = fecharCfg;
 $('cfgScrim').onclick = fecharCfg;
@@ -412,8 +414,8 @@ function mudarLote(id) {
   const u = $('ultimo'); u.className = 'ultimo'; u.querySelector('.u-ic').innerHTML = ''; u.querySelector('.u-lb').textContent = 'Último'; $('uSerial').textContent = 'à espera…';
   ultimo = ''; guardar(); desenhar();
 }
-function abrirLotes() { pintarLotes(); fLotes.classList.add('aberto'); fLotes.setAttribute('aria-hidden', 'false'); setTimeout(() => $('lotesFechar').focus({ preventScroll: true }), 50); }
-function fecharLotes() { fLotes.classList.remove('aberto'); fLotes.setAttribute('aria-hidden', 'true'); $('loteBtn').focus({ preventScroll: true }); }
+function abrirLotes() { fundoInerte(true); pintarLotes(); fLotes.classList.add('aberto'); fLotes.setAttribute('aria-hidden', 'false'); setTimeout(() => $('lotesFechar').focus({ preventScroll: true }), 50); }
+function fecharLotes() { fundoInerte(false); fLotes.classList.remove('aberto'); fLotes.setAttribute('aria-hidden', 'true'); $('loteBtn').focus({ preventScroll: true }); }
 $('loteBtn').onclick = abrirLotes;
 $('lotesFechar').onclick = fecharLotes;
 $('lotesScrim').onclick = fecharLotes;
