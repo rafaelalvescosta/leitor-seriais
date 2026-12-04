@@ -218,3 +218,10 @@ h1{min-width:0}
 /* títulos em Lato Black */
 .cfg-topo h2,.contador{font-family:Lato,sans-serif}
 .cfg-topo h2{font-weight:900}
+
+/* ajustes e contador sempre visíveis (fixos), em branco para se verem em qualquer fundo */
+.dir-topo{position:fixed;z-index:30;top:calc(env(safe-area-inset-top) + 10px);right:max(16px,calc((100vw - 640px)/2 + 16px));gap:8px}
+.hero-lin{min-height:44px}
+.dir-topo .tema{background:#fff;color:#0050C3;box-shadow:0 2px 10px rgba(0,20,95,.35)}
+.dir-topo .contador{background:#00F0FA;color:#00145F;height:44px;border-radius:22px;box-shadow:0 2px 10px rgba(0,20,95,.35)}
+.versao{display:none}
