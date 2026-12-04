@@ -6,24 +6,41 @@ let itens = [];
 try { itens = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { itens = []; }
 const guardar = () => localStorage.setItem(KEY, JSON.stringify(itens));
 
-/* ---------- tema claro / escuro ---------- */
+/* ---------- configuração guardada ---------- */
+const CFG_KEY = 'cfg-v1';
+const cfg = Object.assign({ sep: 'linha', som: true, dup: true, ligado: true }, (() => { try { return JSON.parse(localStorage.getItem(CFG_KEY) || '{}'); } catch { return {}; } })());
+const salvarCfg = () => localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+const SEPS = { linha: '\n', virgula: ',', pontovirgula: ';', tab: '\t' };
+const sepChar = () => SEPS[cfg.sep] || '\n';
+
+/* ---------- tema claro / escuro / automático ---------- */
 const mqClaro = matchMedia('(prefers-color-scheme: light)');
-const temaAtual = () => localStorage.getItem('tema') || (mqClaro.matches ? 'claro' : 'escuro');
+const modoTema = () => localStorage.getItem('tema') || 'auto';                       // auto | claro | escuro
+const temaAtual = () => { const m = modoTema(); return m === 'auto' ? (mqClaro.matches ? 'claro' : 'escuro') : m; };
 function aplicarTema(t) {
   document.documentElement.dataset.tema = t;
   document.querySelector('meta[name=theme-color]').content = t === 'claro' ? '#f2f2f7' : '#000000';
-  $('tema').innerHTML = '<svg><use href="#' + (t === 'claro' ? 'i-lua' : 'i-sol') + '"/></svg>';
-  $('tema').setAttribute('aria-label', t === 'claro' ? 'Mudar para modo escuro' : 'Mudar para modo claro');
 }
-$('tema').onclick = () => {
-  const novo = temaAtual() === 'claro' ? 'escuro' : 'claro';
-  localStorage.setItem('tema', novo);
-  const troca = () => aplicarTema(novo);
+function definirTema(modo) {
+  if (modo === 'auto') localStorage.removeItem('tema'); else localStorage.setItem('tema', modo);
+  const troca = () => aplicarTema(temaAtual());
   if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(troca);
   else troca();
-};
-mqClaro.addEventListener && mqClaro.addEventListener('change', () => { if (!localStorage.getItem('tema')) aplicarTema(temaAtual()); });
+}
+mqClaro.addEventListener && mqClaro.addEventListener('change', () => { if (modoTema() === 'auto') aplicarTema(temaAtual()); });
 aplicarTema(temaAtual());
+
+/* ---------- ecrã ligado enquanto se lê ---------- */
+let wl = null;
+async function manterLigado() {
+  try {
+    if (cfg.ligado && ativo && 'wakeLock' in navigator && document.visibilityState === 'visible' && !wl) {
+      wl = await navigator.wakeLock.request('screen');
+      wl.addEventListener('release', () => { wl = null; });
+    }
+  } catch { wl = null; }
+}
+function soltarLigado() { if (wl) wl.release().catch(() => {}); wl = null; }
 
 /* ---------- som e avisos ---------- */
 let audio;
@@ -33,6 +50,7 @@ function haptico(n) {
   for (let i = 0; i < n; i++) setTimeout(() => lab && lab.click(), i * 110);
 }
 function bip(tipo) {
+  if (!cfg.som) return;
   try {
     audio = audio || new (window.AudioContext || window.webkitAudioContext)();
     if (audio.state === 'suspended') audio.resume();
@@ -93,7 +111,7 @@ function desenhar(novo) {
 function adicionar(codigo) {
   const s = String(codigo).trim().replace(/[\r\n]+/g, ' ');
   if (!s) return false;
-  if (itens.some(x => x.s === s)) { bip('dup'); flash('dup', s); return false; }
+  if (cfg.dup && itens.some(x => x.s === s)) { bip('dup'); flash('dup', s); return false; }
   itens.push({ s, t: Date.now() });
   guardar(); desenhar(true); bip('ok'); flash('ok', s);
   return true;
@@ -145,6 +163,7 @@ async function iniciar() {
   ativo = true;
   if (!ciclando) { ciclando = true; ciclo(); }
   vigiar();
+  manterLigado();
 }
 
 /* o Safari pode pausar ou congelar o vídeo (ex.: ao fazer scroll na lista): retoma, e reinicia se ficar parado */
@@ -216,7 +235,7 @@ $('lanterna').onclick = async () => {
   $('lanterna').classList.toggle('lig', luz);
 };
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && ativo && !pausado) video.play().catch(() => {});
+  if (document.visibilityState === 'visible' && ativo && !pausado) { video.play().catch(() => {}); manterLigado(); }
 });
 
 /* ---------- importar por foto (uma ou várias fotos, vários códigos por foto) ---------- */
@@ -297,7 +316,7 @@ async function importarFotos(files) {
     }
   } finally { lendoFoto = false; $('toast').hidden = true; }
   let novos = 0, rep = 0, ultimoNovo = '';
-  for (const s of todos) { if (itens.some(x => x.s === s)) rep++; else { itens.push({ s, t: Date.now() }); novos++; ultimoNovo = s; } }
+  for (const s of todos) { if (cfg.dup && itens.some(x => x.s === s)) rep++; else { itens.push({ s, t: Date.now() }); novos++; ultimoNovo = s; } }
   if (novos) { guardar(); desenhar(true); }
   if (novos) { bip('ok'); flash('ok', rep ? rep + (rep === 1 ? ' já estava na lista' : ' já estavam na lista') : ultimoNovo, '+' + novos + (novos === 1 ? ' LIDO' : ' LIDOS')); }
   else if (rep) { bip('dup'); flash('dup', 'Todos já estavam na lista', 'JÁ LIDOS'); }
@@ -305,6 +324,42 @@ async function importarFotos(files) {
 }
 $('foto').onclick = () => { if (!lendoFoto) $('fotoIn').click(); };
 $('fotoIn').onchange = async e => { const fs = [...e.target.files]; e.target.value = ''; await importarFotos(fs); };
+
+/* ---------- altura do ecrã (a app instalada no iPhone mede a janela mais curta que o ecrã) ---------- */
+function medirApp() {
+  const app = document.querySelector('.app');
+  if (navigator.standalone) {
+    const maior = Math.max(screen.width, screen.height), menor = Math.min(screen.width, screen.height);
+    app.style.height = (innerHeight >= innerWidth ? maior : menor) + 'px';
+  } else app.style.height = '';
+  const d = $('diag');
+  if (d) d.textContent = 'v8 · janela ' + innerWidth + '×' + innerHeight + ' · ecrã ' + screen.width + '×' + screen.height + (navigator.standalone ? ' · app instalada' : ' · no Safari');
+}
+addEventListener('resize', medirApp); addEventListener('orientationchange', () => setTimeout(medirApp, 200));
+medirApp();
+
+/* ---------- folha de configuração ---------- */
+const folha = $('cfg');
+function pintarCfg() {
+  document.querySelectorAll('#grpSep button').forEach(b => b.classList.toggle('sel', b.dataset.sep === cfg.sep));
+  document.querySelectorAll('#segTema button').forEach(b => b.classList.toggle('sel', b.dataset.modo === modoTema()));
+  $('cfgSom').checked = cfg.som; $('cfgDup').checked = cfg.dup; $('cfgLigado').checked = cfg.ligado;
+  const vis = s => s.replace(/\n/g, '↵').replace(/\t/g, '⇥');
+  const ex = ['861965075016800', '861965075016801', '861965075016802'];
+  $('prevSep').textContent = vis(ex.join(sepChar()) + (cfg.sep === 'linha' ? '\n' : ''));
+  medirApp();
+}
+function abrirCfg() { pintarCfg(); folha.classList.add('aberto'); folha.setAttribute('aria-hidden', 'false'); setTimeout(() => $('cfgFechar').focus({ preventScroll: true }), 50); }
+function fecharCfg() { folha.classList.remove('aberto'); folha.setAttribute('aria-hidden', 'true'); $('ajustes').focus({ preventScroll: true }); }
+$('ajustes').onclick = abrirCfg;
+$('cfgFechar').onclick = fecharCfg;
+$('cfgScrim').onclick = fecharCfg;
+addEventListener('keydown', e => { if (e.key === 'Escape' && folha.classList.contains('aberto')) fecharCfg(); });
+document.querySelectorAll('#grpSep button').forEach(b => b.onclick = () => { cfg.sep = b.dataset.sep; salvarCfg(); pintarCfg(); });
+document.querySelectorAll('#segTema button').forEach(b => b.onclick = () => { definirTema(b.dataset.modo); pintarCfg(); });
+$('cfgSom').onchange = e => { cfg.som = e.target.checked; salvarCfg(); if (cfg.som) bip('ok'); };
+$('cfgDup').onchange = e => { cfg.dup = e.target.checked; salvarCfg(); };
+$('cfgLigado').onchange = e => { cfg.ligado = e.target.checked; salvarCfg(); if (cfg.ligado) manterLigado(); else soltarLigado(); };
 
 /* ---------- escrever à mão ---------- */
 $('manual').onsubmit = e => {
@@ -315,19 +370,19 @@ $('manual').onsubmit = e => {
 };
 
 /* ---------- exportar ---------- */
-const texto = () => itens.map(x => x.s).join('\n') + (itens.length ? '\n' : '');
+const texto = () => itens.map(x => x.s).join(sepChar()) + (cfg.sep === 'linha' && itens.length ? '\n' : '');
 const carimbo = () => { const d = new Date(), p = n => String(n).padStart(2, '0');
   return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`; };
 
 async function copiar() {
   if (!itens.length) return toast('Lista vazia');
-  const t = itens.map(x => x.s).join('\n');
+  const t = itens.map(x => x.s).join(sepChar());
   try { await navigator.clipboard.writeText(t); }
   catch {
     const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta);
     ta.select(); document.execCommand('copy'); ta.remove();
   }
-  toast('Copiado: ' + itens.length + (itens.length === 1 ? ' linha' : ' linhas'));
+  toast('Copiado: ' + itens.length + (itens.length === 1 ? ' serial' : ' seriais'));
 }
 
 async function entregar(blob, nome) {

@@ -28,13 +28,16 @@
   <symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v2.3M12 19.2v2.3M2.5 12h2.3M19.2 12h2.3M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="i-lua" viewBox="0 0 24 24"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4 8.2 8.2 0 1 0 20 14.2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
   <symbol id="i-foto" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="10" r="1.7" fill="currentColor"/><path d="M4.5 18l5-5 3.5 3.5 2.5-2.5 4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="i-ajustes" viewBox="0 0 24 24"><path d="M4 7h7M17 7h3M4 12h3M13 12h7M4 17h9M19 17h1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="14" cy="7" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="17" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
 </svg>
 
+<div class="app">
+<div class="rolagem">
 <main>
   <header class="topo">
     <h1>Seriais</h1>
     <div class="dir-topo">
-      <button id="tema" class="tema" aria-label="Mudar de tema"><svg><use href="#i-sol"/></svg></button>
+      <button id="ajustes" class="tema" aria-label="Configuração"><svg><use href="#i-ajustes"/></svg></button>
       <div id="contador" class="contador" aria-live="polite">0</div>
     </div>
   </header>
@@ -61,6 +64,7 @@
   <ol id="lista" class="lista"></ol>
   <p id="vazio" class="vazio">Aponta a câmara a um código.<br>Cada leitura entra aqui, uma por linha.</p>
 </main>
+</div>
 
 <nav class="acoes vidro" aria-label="Ações">
   <button id="foto"><svg><use href="#i-foto"/></svg><span>Foto</span></button>
@@ -69,11 +73,43 @@
   <button id="xlsx"><svg><use href="#i-xls"/></svg><span>Excel</span></button>
   <button id="limpar" class="perigo"><svg><use href="#i-trash"/></svg><span>Limpar</span></button>
 </nav>
+</div>
+
+<div id="cfg" class="cfg" aria-hidden="true">
+  <div id="cfgScrim" class="cfg-scrim"></div>
+  <section class="cfg-folha" role="dialog" aria-modal="true" aria-label="Configuração">
+    <div class="cfg-topo"><h2>Configuração</h2><button id="cfgFechar" class="cfg-ok">Concluído</button></div>
+    <div class="cfg-corpo">
+      <h3>Separador dos seriais</h3>
+      <div class="grupo" id="grpSep">
+        <button data-sep="linha"><span>Um por linha</span><i></i></button>
+        <button data-sep="virgula"><span>Vírgula <b>,</b></span><i></i></button>
+        <button data-sep="pontovirgula"><span>Ponto e vírgula <b>;</b></span><i></i></button>
+        <button data-sep="tab"><span>Tab</span><i></i></button>
+      </div>
+      <p class="nota">Vale para <b>Copiar</b> e para o <b>TXT</b>. O Excel leva sempre uma linha por serial.<br><span id="prevSep" class="prev"></span></p>
+
+      <h3>Aparência</h3>
+      <div class="seg" id="segTema">
+        <button data-modo="auto">Automático</button><button data-modo="claro">Claro</button><button data-modo="escuro">Escuro</button>
+      </div>
+
+      <h3>Leitura</h3>
+      <div class="grupo">
+        <label class="linha-sw"><span>Som ao ler</span><input type="checkbox" id="cfgSom" class="sw"></label>
+        <label class="linha-sw"><span>Bloquear duplicados</span><input type="checkbox" id="cfgDup" class="sw"></label>
+        <label class="linha-sw"><span>Manter o ecrã ligado</span><input type="checkbox" id="cfgLigado" class="sw"></label>
+      </div>
+      <p class="nota">Com «Bloquear duplicados» desligado, o mesmo código pode entrar mais do que uma vez (útil para contar unidades).</p>
+      <p class="nota diag" id="diag"></p>
+    </div>
+  </section>
+</div>
 
 <div id="fb" class="fb" aria-hidden="true"><div class="fb-ic"></div><div class="fb-tt"></div><div class="fb-sr"></div></div>
 <input id="fotoIn" class="hapt" type="file" accept="image/*" multiple tabindex="-1" aria-hidden="true">
 <label id="hapt" class="hapt" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label>
-<div class="versao">v7</div>
+<div class="versao">v8</div>
 <div id="toast" class="toast" hidden></div>
 
 <script src="lib/zxing.min.js"></script>
