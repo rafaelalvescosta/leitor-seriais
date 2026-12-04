@@ -340,7 +340,7 @@ $('fotoIn').onchange = async e => { const fs = [...e.target.files]; e.target.val
 /* ---------- diagnóstico do ecrã (aparece no fim da Configuração) ---------- */
 function medirApp() {
   const d = $('diag');
-  if (d) d.textContent = 'v13 · janela ' + innerWidth + '×' + innerHeight + ' · ecrã ' + screen.width + '×' + screen.height + (navigator.standalone ? ' · app instalada' : ' · no Safari');
+  if (d) d.textContent = 'v14 · janela ' + innerWidth + '×' + innerHeight + ' · ecrã ' + screen.width + '×' + screen.height + (navigator.standalone ? ' · app instalada' : ' · no Safari');
 }
 addEventListener('resize', medirApp); addEventListener('orientationchange', () => setTimeout(medirApp, 200));
 medirApp();
@@ -358,10 +358,10 @@ function pintarCfg() {
   $('prevSep').textContent = vis(ex.map(fmt).join(sepChar()) + (cfg.sep === 'linha' ? '\n' : ''));
   medirApp();
 }
-function fundoInerte(v) { for (const s of ['.rolagem', '.acoes']) { const e = document.querySelector(s); if (e) e.inert = v; } }
+function fundoInerte(v) { for (const s of ['.rolagem', '.acoes', '.dir-topo', '.barra-topo']) { const e = document.querySelector(s); if (e) e.inert = v; } }
 function abrirCfg() { fundoInerte(true); pintarCfg(); folha.classList.add('aberto'); folha.setAttribute('aria-hidden', 'false'); setTimeout(() => $('cfgFechar').focus({ preventScroll: true }), 50); }
 function fecharCfg() { fundoInerte(false); folha.classList.remove('aberto'); folha.setAttribute('aria-hidden', 'true'); $('ajustes').focus({ preventScroll: true }); }
-addEventListener('scroll', () => document.body.classList.toggle('rolado', scrollY > 90), { passive: true });
+addEventListener('scroll', () => { const o = Math.max(0, Math.min(1, (scrollY - 30) / 60)); document.documentElement.style.setProperty('--barra', o.toFixed(2)); document.body.classList.toggle('rolado', o > 0.5); }, { passive: true });
 $('ajustes').onclick = abrirCfg;
 $('cfgFechar').onclick = fecharCfg;
 $('cfgScrim').onclick = fecharCfg;

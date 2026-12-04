@@ -42,7 +42,7 @@ main{min-height:calc(100vh + 2px);max-width:640px;margin:0 auto;padding:0 16px c
 .g-circ{position:absolute;right:-46px;top:-70px;width:180px;height:180px;border-radius:50%;background:var(--zig-marinho)}
 .g-circ::after{content:"";position:absolute;inset:-16px;border:1.5px solid rgba(255,255,255,.5);border-radius:50%}
 .g-arco{position:absolute;right:-84px;bottom:-104px;width:250px;height:250px;border-radius:50%;border:28px solid var(--zig-ciano)}
-.hero-in{position:relative;z-index:4;max-width:640px;margin:0 auto}
+.hero-in{position:relative;z-index:1;max-width:640px;margin:0 auto}
 .hero-lin{display:flex;align-items:center;justify-content:space-between}
 .logo{width:44px;height:30px;flex:none}
 .hero h1{margin:16px 0 0;font-size:38px;line-height:1.05;font-weight:900;letter-spacing:-.028em;color:#fff}
@@ -220,15 +220,14 @@ h1{min-width:0}
 .cfg-topo h2{font-weight:900}
 
 /* ajustes e contador sempre visíveis (fixos), em branco para se verem em qualquer fundo */
-.dir-topo{position:fixed;z-index:30;top:calc(env(safe-area-inset-top) + 10px);right:max(16px,calc((100vw - 640px)/2 + 16px));gap:8px}
+.dir-topo{position:fixed;z-index:41;top:calc(env(safe-area-inset-top) + 10px);right:max(16px,calc((100vw - 640px)/2 + 16px));gap:8px}
 .hero-lin{min-height:44px}
 .dir-topo .tema{background:#fff;color:var(--zig-azul);box-shadow:0 2px 10px rgba(0,20,95,.35)}
 .dir-topo .contador{background:var(--zig-ciano);color:var(--zig-marinho);height:44px;border-radius:22px;box-shadow:0 2px 10px rgba(0,20,95,.35)}
 .versao{display:none}
 
 /* P2: barra de vidro atrás dos botões fixos quando a página rola; foco visível */
-.barra-topo{position:fixed;z-index:3;top:0;left:0;right:0;height:calc(env(safe-area-inset-top) + 64px);background:var(--g1);box-shadow:0 .5px 0 var(--aro),0 6px 14px rgba(0,10,50,.18);opacity:0;pointer-events:none;transition:opacity 160ms ease-out}
-body.rolado .barra-topo{opacity:1}
+.barra-topo{position:fixed;z-index:40;top:0;left:0;right:0;height:calc(env(safe-area-inset-top) + 64px);background:var(--zig-azul);box-shadow:0 6px 14px rgba(0,10,50,.22);opacity:var(--barra,0);pointer-events:none}
 button:focus-visible,.cfg-ok:focus-visible,.lote-sel:focus-visible,.seg button:focus-visible,[role=button]:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
 .dir-topo .tema:focus-visible{outline-color:var(--zig-ciano)}
 .sw:focus-visible{outline:3px solid var(--azul);outline-offset:3px}
