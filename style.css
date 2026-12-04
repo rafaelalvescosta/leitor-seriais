@@ -227,9 +227,8 @@ h1{min-width:0}
 .versao{display:none}
 
 /* P2: barra de vidro atrás dos botões fixos quando a página rola; foco visível */
-.barra-topo{position:fixed;z-index:3;top:0;left:0;right:0;height:calc(env(safe-area-inset-top) + 64px);background:var(--vidro-aviso);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 .5px 0 var(--aro);opacity:0;pointer-events:none;transition:opacity 180ms ease-out}
+.barra-topo{position:fixed;z-index:3;top:0;left:0;right:0;height:calc(env(safe-area-inset-top) + 64px);background:var(--g1);box-shadow:0 .5px 0 var(--aro),0 6px 14px rgba(0,10,50,.18);opacity:0;pointer-events:none;transition:opacity 160ms ease-out}
 body.rolado .barra-topo{opacity:1}
-@media (prefers-reduced-transparency:reduce){.barra-topo{background:var(--g1);-webkit-backdrop-filter:none;backdrop-filter:none}}
 button:focus-visible,.cfg-ok:focus-visible,.lote-sel:focus-visible,.seg button:focus-visible,[role=button]:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
 .dir-topo .tema:focus-visible{outline-color:var(--zig-ciano)}
 .sw:focus-visible{outline:3px solid var(--azul);outline-offset:3px}

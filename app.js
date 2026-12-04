@@ -340,7 +340,7 @@ $('fotoIn').onchange = async e => { const fs = [...e.target.files]; e.target.val
 /* ---------- diagnóstico do ecrã (aparece no fim da Configuração) ---------- */
 function medirApp() {
   const d = $('diag');
-  if (d) d.textContent = 'v12 · janela ' + innerWidth + '×' + innerHeight + ' · ecrã ' + screen.width + '×' + screen.height + (navigator.standalone ? ' · app instalada' : ' · no Safari');
+  if (d) d.textContent = 'v13 · janela ' + innerWidth + '×' + innerHeight + ' · ecrã ' + screen.width + '×' + screen.height + (navigator.standalone ? ' · app instalada' : ' · no Safari');
 }
 addEventListener('resize', medirApp); addEventListener('orientationchange', () => setTimeout(medirApp, 200));
 medirApp();
