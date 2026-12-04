@@ -7,6 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Seriais">
+<script>try{var t=localStorage.getItem("tema")||(matchMedia("(prefers-color-scheme: light)").matches?"claro":"escuro");document.documentElement.dataset.tema=t}catch(e){}</script>
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark">
 <link rel="manifest" href="manifest.webmanifest">
@@ -24,20 +25,26 @@
   <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2.5 5 13.5h6l-1 8 8-11h-6z" fill="currentColor"/></symbol>
   <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4.5" width="4" height="15" rx="1.2" fill="currentColor"/><rect x="14" y="4.5" width="4" height="15" rx="1.2" fill="currentColor"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.8v14.4a1 1 0 0 0 1.5.86l12-7.2a1 1 0 0 0 0-1.72l-12-7.2A1 1 0 0 0 7 4.8z" fill="currentColor"/></symbol>
+  <symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v2.3M12 19.2v2.3M2.5 12h2.3M19.2 12h2.3M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-lua" viewBox="0 0 24 24"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4 8.2 8.2 0 1 0 20 14.2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-foto" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="10" r="1.7" fill="currentColor"/><path d="M4.5 18l5-5 3.5 3.5 2.5-2.5 4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
 </svg>
 
 <main>
   <header class="topo">
     <h1>Seriais</h1>
-    <div id="contador" class="contador" aria-live="polite">0</div>
+    <div class="dir-topo">
+      <button id="tema" class="tema" aria-label="Mudar de tema"><svg><use href="#i-sol"/></svg></button>
+      <div id="contador" class="contador" aria-live="polite">0</div>
+    </div>
   </header>
 
   <section id="cam" class="cam">
-    <video id="video" playsinline muted autoplay></video>
+    <video id="video" playsinline muted></video>
     <div class="mira"><i></i><i></i><i></i><i></i></div>
     <button id="iniciar" class="iniciar">Iniciar câmara</button>
     <div id="aviso" class="aviso" hidden></div>
-    <button id="pausa" class="vidro cam-btn esq" aria-label="Pausar" hidden><svg><use href="#i-pause"/></svg></button>
+    <button id="pausa" class="vidro cam-btn esq" aria-label="Pausar"><svg><use href="#i-pause"/></svg></button>
     <button id="lanterna" class="vidro cam-btn dir" aria-label="Lanterna" hidden><svg><use href="#i-bolt"/></svg></button>
   </section>
 
@@ -56,6 +63,7 @@
 </main>
 
 <nav class="acoes vidro" aria-label="Ações">
+  <button id="foto"><svg><use href="#i-foto"/></svg><span>Foto</span></button>
   <button id="copiar"><svg><use href="#i-copy"/></svg><span>Copiar</span></button>
   <button id="txt"><svg><use href="#i-txt"/></svg><span>TXT</span></button>
   <button id="xlsx"><svg><use href="#i-xls"/></svg><span>Excel</span></button>
@@ -63,8 +71,9 @@
 </nav>
 
 <div id="fb" class="fb" aria-hidden="true"><div class="fb-ic"></div><div class="fb-tt"></div><div class="fb-sr"></div></div>
+<input id="fotoIn" class="hapt" type="file" accept="image/*" multiple tabindex="-1" aria-hidden="true">
 <label id="hapt" class="hapt" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label>
-<div class="versao">v5</div>
+<div class="versao">v7</div>
 <div id="toast" class="toast" hidden></div>
 
 <script src="lib/zxing.min.js"></script>

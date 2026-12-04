@@ -6,6 +6,25 @@ let itens = [];
 try { itens = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { itens = []; }
 const guardar = () => localStorage.setItem(KEY, JSON.stringify(itens));
 
+/* ---------- tema claro / escuro ---------- */
+const mqClaro = matchMedia('(prefers-color-scheme: light)');
+const temaAtual = () => localStorage.getItem('tema') || (mqClaro.matches ? 'claro' : 'escuro');
+function aplicarTema(t) {
+  document.documentElement.dataset.tema = t;
+  document.querySelector('meta[name=theme-color]').content = t === 'claro' ? '#f2f2f7' : '#000000';
+  $('tema').innerHTML = '<svg><use href="#' + (t === 'claro' ? 'i-lua' : 'i-sol') + '"/></svg>';
+  $('tema').setAttribute('aria-label', t === 'claro' ? 'Mudar para modo escuro' : 'Mudar para modo claro');
+}
+$('tema').onclick = () => {
+  const novo = temaAtual() === 'claro' ? 'escuro' : 'claro';
+  localStorage.setItem('tema', novo);
+  const troca = () => aplicarTema(novo);
+  if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(troca);
+  else troca();
+};
+mqClaro.addEventListener && mqClaro.addEventListener('change', () => { if (!localStorage.getItem('tema')) aplicarTema(temaAtual()); });
+aplicarTema(temaAtual());
+
 /* ---------- som e avisos ---------- */
 let audio;
 function haptico(n) {
@@ -31,25 +50,25 @@ function bip(tipo) {
 const ICO_OK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" pathLength="30"/></svg>';
 const ICO_X = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" pathLength="30"/></svg>';
 let fbT;
-function flash(tipo, serial) {
+function flash(tipo, serial, titulo) {
   const f = $('fb'), u = $('ultimo');
   const ok = tipo === 'ok';
   f.className = 'fb ' + tipo;
   f.querySelector('.fb-ic').innerHTML = ok ? ICO_OK : ICO_X;
-  f.querySelector('.fb-tt').textContent = ok ? 'LIDO' : 'JÁ LIDO';
+  f.querySelector('.fb-tt').textContent = titulo || (ok ? 'LIDO' : 'JÁ LIDO');
   f.querySelector('.fb-sr').textContent = serial || '';
   void f.offsetWidth;                       // reinicia a animação
-  f.className = 'fb ' + tipo + ' on';
-  clearTimeout(fbT); fbT = setTimeout(() => { f.className = 'fb'; }, ok ? 600 : 1150);
+  f.className = 'fb ' + tipo + (titulo ? ' lote' : '') + ' on';
+  clearTimeout(fbT); fbT = setTimeout(() => { f.className = 'fb'; }, titulo ? 1150 : ok ? 400 : 900);
   u.className = 'ultimo ' + tipo;
   u.querySelector('.u-ic').innerHTML = ok ? ICO_OK : ICO_X;
-  u.querySelector('.u-lb').textContent = ok ? 'Último · lido' : 'Último · já estava na lista';
+  u.querySelector('.u-lb').textContent = titulo ? 'Foto · ' + titulo.toLowerCase() : ok ? 'Último · lido' : 'Último · já estava na lista';
   $('uSerial').textContent = serial || '';
 }
 let toastT;
-function toast(msg) {
+function toast(msg, ms = 1800) {
   const t = $('toast'); t.textContent = msg; t.hidden = false;
-  clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 1800);
+  clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, ms);
 }
 
 /* ---------- lista ---------- */
@@ -82,7 +101,7 @@ function adicionar(codigo) {
 
 /* ---------- câmara e leitura ---------- */
 const video = $('video');
-let stream, track, pausado = false, ativo = false;
+let stream, track, pausado = false, ativo = false, luz = false;
 let ultimo = '', ultimoT = 0;
 const canvas = document.createElement('canvas');
 const ctx = canvas.getContext('2d', { willReadFrequently: true });
@@ -96,6 +115,20 @@ function criarLeitor() {
 }
 function aviso(msg) { const a = $('aviso'); a.textContent = msg || ''; a.hidden = !msg; }
 
+let ciclando = false, reiniciando = false, vigiaT = null, tempoAnt = -1, paradoDesde = 0;
+async function abrirCamera() {
+  stream = await navigator.mediaDevices.getUserMedia({
+    audio: false,
+    video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }
+  });
+  track = stream.getVideoTracks()[0];
+  try { await track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }); } catch {}
+  video.srcObject = stream; await video.play().catch(() => {});
+  const caps = track.getCapabilities ? track.getCapabilities() : {};
+  $('lanterna').hidden = !caps.torch;
+  luz = false; $('lanterna').classList.remove('lig');
+}
+
 async function iniciar() {
   aviso('');
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -103,22 +136,42 @@ async function iniciar() {
   }
   try {
     audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume();
-    stream = await navigator.mediaDevices.getUserMedia({
-      audio: false,
-      video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }
-    });
+    await abrirCamera();
   } catch (e) {
     aviso('Sem acesso à câmara (' + (e.name || 'erro') + '). Em Definições › Safari › Câmara, permite o acesso.'); return;
   }
-  track = stream.getVideoTracks()[0];
-  try { await track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }); } catch {}
-  video.srcObject = stream; await video.play().catch(() => {});
-  const caps = track.getCapabilities ? track.getCapabilities() : {};
-  $('lanterna').hidden = !caps.torch;
-  $('pausa').hidden = false; $('iniciar').hidden = true;
+  requestAnimationFrame(() => requestAnimationFrame(() => $('cam').classList.add('ativa')));
   if (!leitor) criarLeitor();
-  ativo = true; ciclo();
+  ativo = true;
+  if (!ciclando) { ciclando = true; ciclo(); }
+  vigiar();
 }
+
+/* o Safari pode pausar ou congelar o vídeo (ex.: ao fazer scroll na lista): retoma, e reinicia se ficar parado */
+async function reiniciarCamera() {
+  if (reiniciando) return;
+  reiniciando = true;
+  try {
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    await abrirCamera();
+  } catch (e) { aviso('A câmara parou e não reabriu (' + (e.name || 'erro') + '). Toca em Pausar e Retomar.'); }
+  finally { reiniciando = false; paradoDesde = 0; }
+}
+function vigiar() {
+  clearInterval(vigiaT);
+  vigiaT = setInterval(() => {
+    if (!ativo || pausado || reiniciando || document.visibilityState !== 'visible') { paradoDesde = 0; return; }
+    if (video.paused) video.play().catch(() => {});
+    const morta = !track || track.readyState === 'ended' || !stream || !stream.active;
+    const t = video.currentTime;
+    if (morta || t === tempoAnt) {
+      paradoDesde = paradoDesde || Date.now();
+      if (Date.now() - paradoDesde > 1500) reiniciarCamera();
+    } else paradoDesde = 0;
+    tempoAnt = t;
+  }, 700);
+}
+video.addEventListener('pause', () => { if (ativo && !pausado && !reiniciando) video.play().catch(() => {}); });
 
 function ler() {
   const w = video.videoWidth, h = video.videoHeight;
@@ -158,14 +211,100 @@ $('pausa').onclick = () => {
   $('pausa').setAttribute('aria-label', pausado ? 'Retomar' : 'Pausar');
   pausado ? video.pause() : video.play();
 };
-let luz = false;
 $('lanterna').onclick = async () => {
   try { luz = !luz; await track.applyConstraints({ advanced: [{ torch: luz }] }); } catch { luz = false; }
   $('lanterna').classList.toggle('lig', luz);
 };
-document.addEventListener('visibilitychange', async () => {
-  if (document.visibilityState === 'visible' && ativo && stream && !stream.active) { ativo = false; iniciar(); }
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && ativo && !pausado) video.play().catch(() => {});
 });
+
+/* ---------- importar por foto (uma ou várias fotos, vários códigos por foto) ---------- */
+const MAX_LADO = 2600, MIN_LEN = 4;
+const tcanvas = document.createElement('canvas');
+const tctx = tcanvas.getContext('2d', { willReadFrequently: true });
+const pausaUI = () => new Promise(r => setTimeout(r, 0));
+
+async function carregarImagem(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image(); img.src = url; await img.decode();
+    const w = img.naturalWidth, h = img.naturalHeight, e = Math.min(1, MAX_LADO / Math.max(w, h));
+    const c = document.createElement('canvas'); c.width = Math.round(w * e); c.height = Math.round(h * e);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return c;
+  } finally { URL.revokeObjectURL(url); }
+}
+function lerBloco(fonte, x, y, w, h, achados) {
+  const Z = window.ZXing, m = Math.max(w, h), alvo = Math.min(1400, Math.max(m, 900)), s = alvo / m;
+  tcanvas.width = Math.round(w * s); tcanvas.height = Math.round(h * s);
+  tctx.imageSmoothingQuality = 'high';
+  tctx.drawImage(fonte, x, y, w, h, 0, 0, tcanvas.width, tcanvas.height);
+  try {
+    const r = leitor.decodeWithState(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(tcanvas))));
+    const txt = String(r.getText()).trim();
+    if (txt.length < MIN_LEN || achados.has(txt)) return;
+    const pts = r.getResultPoints() || [];
+    const xs = pts.map(p => p.getX() / s + x), ys = pts.map(p => p.getY() / s + y);
+    if (!pts.length) { xs.push(x, x + w); ys.push(y, y + h); }
+    const bx0 = Math.min(...xs), bx1 = Math.max(...xs), by0 = Math.min(...ys), by1 = Math.max(...ys);
+    achados.set(txt, { x: (bx0 + bx1) / 2, y: (by0 + by1) / 2, bx0, bx1, by0, by1 });
+  } catch {}
+}
+async function lerFoto(file, progresso) {
+  const c = await carregarImagem(file), W = c.width, H = c.height, achados = new Map();
+  let n = 0;
+  for (const f of [1, 0.5, 0.34, 0.25]) {                   // imagem inteira e blocos cada vez mais pequenos, com 50 % de sobreposição
+    const bw = Math.round(W * f), bh = Math.round(H * f);
+    const pasX = f === 1 ? W : Math.max(1, Math.round(bw / 2)), pasY = f === 1 ? H : Math.max(1, Math.round(bh / 2));
+    for (let y = 0; y + bh <= H + 1; y += pasY) for (let x = 0; x + bw <= W + 1; x += pasX) {
+      lerBloco(c, Math.min(x, W - bw), Math.min(y, H - bh), bw, bh, achados);
+      if (++n % 5 === 0) { progresso(achados.size); await pausaUI(); }
+    }
+  }
+  // verificação: um código só vale se, ao reler uma zona apertada à volta dele, sair exatamente o mesmo texto (evita leituras falsas de pedaços de códigos)
+  for (const [txt, p] of [...achados]) {
+    let ok = false;
+    for (const k of [0.4, 1.2]) {
+      const pad = Math.max(0.04 * Math.max(W, H), 1), px = Math.max((p.bx1 - p.bx0) * k, pad), py = Math.max((p.by1 - p.by0) * k, pad);
+      const x0 = Math.max(0, p.bx0 - px), y0 = Math.max(0, p.by0 - py);
+      const x1 = Math.min(W, p.bx1 + px), y1 = Math.min(H, p.by1 + py), tmp = new Map();
+      lerBloco(c, x0, y0, Math.max(8, x1 - x0), Math.max(8, y1 - y0), tmp);
+      if (tmp.has(txt)) { ok = true; break; }
+    }
+    if (!ok) achados.delete(txt);
+  }
+  // ordem de leitura: de cima para baixo, da esquerda para a direita
+  const l = [...achados].map(([s, p]) => ({ s, ...p })).sort((a, b) => a.y - b.y), linhas = [], tol = H * 0.04;
+  for (const it of l) { const u = linhas[linhas.length - 1]; if (u && it.y - u.y0 <= tol) u.it.push(it); else linhas.push({ y0: it.y, it: [it] }); }
+  return linhas.flatMap(r => r.it.sort((a, b) => a.x - b.x).map(i => i.s));
+}
+let lendoFoto = false;
+async function importarFotos(files) {
+  if (!files.length || lendoFoto) return;
+  if (!leitor) criarLeitor();
+  lendoFoto = true;
+  const todos = [];
+  try {
+    for (let i = 0; i < files.length; i++) {
+      const pref = files.length > 1 ? `Foto ${i + 1}/${files.length} · ` : 'A ler a foto · ';
+      toast(pref + todos.length + ' códigos…', 120000);
+      await pausaUI();
+      try {
+        const cods = await lerFoto(files[i], n => toast(pref + (todos.length + n) + ' códigos…', 120000));
+        for (const s of cods) if (!todos.includes(s)) todos.push(s);
+      } catch { toast('Não consegui abrir a foto ' + (i + 1), 2500); await new Promise(r => setTimeout(r, 1200)); }
+    }
+  } finally { lendoFoto = false; $('toast').hidden = true; }
+  let novos = 0, rep = 0, ultimoNovo = '';
+  for (const s of todos) { if (itens.some(x => x.s === s)) rep++; else { itens.push({ s, t: Date.now() }); novos++; ultimoNovo = s; } }
+  if (novos) { guardar(); desenhar(true); }
+  if (novos) { bip('ok'); flash('ok', rep ? rep + (rep === 1 ? ' já estava na lista' : ' já estavam na lista') : ultimoNovo, '+' + novos + (novos === 1 ? ' LIDO' : ' LIDOS')); }
+  else if (rep) { bip('dup'); flash('dup', 'Todos já estavam na lista', 'JÁ LIDOS'); }
+  else { bip('dup'); flash('dup', 'Tenta com mais luz ou mais perto', 'NADA LIDO'); }
+}
+$('foto').onclick = () => { if (!lendoFoto) $('fotoIn').click(); };
+$('fotoIn').onchange = async e => { const fs = [...e.target.files]; e.target.value = ''; await importarFotos(fs); };
 
 /* ---------- escrever à mão ---------- */
 $('manual').onsubmit = e => {
@@ -256,5 +395,5 @@ $('limpar').onclick = () => {
 
 desenhar();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
-window.__leitor = { adicionar, itens: () => itens, zip, exportarXlsx };   // para testes
+window.__leitor = { adicionar, itens: () => itens, zip, exportarXlsx, importarFotos };   // para testes
 })();
