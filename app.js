@@ -8,6 +8,11 @@ const guardar = () => localStorage.setItem(KEY, JSON.stringify(itens));
 
 /* ---------- som e avisos ---------- */
 let audio;
+function haptico(n) {
+  if (navigator.vibrate) { navigator.vibrate(n === 1 ? 40 : [60, 40, 60]); return; }   // Android
+  const lab = $('hapt');                                                              // iOS 18+: interruptor nativo
+  for (let i = 0; i < n; i++) setTimeout(() => lab && lab.click(), i * 110);
+}
 function bip(tipo) {
   try {
     audio = audio || new (window.AudioContext || window.webkitAudioContext)();
@@ -21,7 +26,7 @@ function bip(tipo) {
       o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + d); t += d;
     }
   } catch {}
-  if (navigator.vibrate) navigator.vibrate(tipo === 'ok' ? 40 : [60, 40, 60]);
+  haptico(tipo === 'ok' ? 1 : 3);
 }
 let fbT;
 function flash(tipo, serial) {
