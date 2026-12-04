@@ -244,6 +244,6 @@ $('limpar').onclick = () => {
 };
 
 desenhar();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
 window.__leitor = { adicionar, itens: () => itens, zip, exportarXlsx };   // para testes
 })();
