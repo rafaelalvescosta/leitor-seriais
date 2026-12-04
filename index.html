@@ -19,9 +19,13 @@
   <section id="cam" class="cam">
     <video id="video" playsinline muted autoplay></video>
     <div class="mira"></div>
-    <div id="flash" class="flash"></div>
     <button id="iniciar" class="grande">Iniciar câmara</button>
     <div id="aviso" class="aviso" hidden></div>
+  </section>
+
+  <section id="ultimo" class="ultimo">
+    <div class="u-ic">·</div>
+    <div class="u-tx"><div class="u-lb">Último</div><div id="uSerial" class="u-sr" aria-live="assertive">à espera…</div></div>
   </section>
 
   <section class="barra">
@@ -45,6 +49,7 @@
   <button id="xlsx">Excel</button>
   <button id="limpar" class="perigo">Limpar</button>
 </footer>
+<div id="fb" class="fb" aria-hidden="true"><div class="fb-ic"></div><div class="fb-tt"></div><div class="fb-sr"></div></div>
 <div id="toast" class="toast" hidden></div>
 
 <script src="lib/zxing.min.js"></script>

@@ -23,9 +23,21 @@ function bip(tipo) {
   } catch {}
   if (navigator.vibrate) navigator.vibrate(tipo === 'ok' ? 40 : [60, 40, 60]);
 }
-function flash(tipo) {
-  const f = $('flash'); f.className = 'flash ' + tipo;
-  requestAnimationFrame(() => requestAnimationFrame(() => { f.className = 'flash'; }));
+let fbT;
+function flash(tipo, serial) {
+  const f = $('fb'), u = $('ultimo');
+  const ok = tipo === 'ok';
+  f.className = 'fb ' + tipo;
+  f.querySelector('.fb-ic').textContent = ok ? '✓' : '✕';
+  f.querySelector('.fb-tt').textContent = ok ? 'LIDO' : 'JÁ LIDO';
+  f.querySelector('.fb-sr').textContent = serial || '';
+  void f.offsetWidth;                       // reinicia a animação
+  f.className = 'fb ' + tipo + ' on';
+  clearTimeout(fbT); fbT = setTimeout(() => { f.className = 'fb'; }, ok ? 600 : 1150);
+  u.className = 'ultimo ' + tipo;
+  u.querySelector('.u-ic').textContent = ok ? '✓' : '✕';
+  u.querySelector('.u-lb').textContent = ok ? 'Último · lido' : 'Último · já estava na lista';
+  $('uSerial').textContent = serial || '';
 }
 let toastT;
 function toast(msg) {
@@ -54,9 +66,9 @@ function desenhar(novo) {
 function adicionar(codigo) {
   const s = String(codigo).trim().replace(/[\r\n]+/g, ' ');
   if (!s) return false;
-  if (itens.some(x => x.s === s)) { bip('dup'); flash('dup'); return false; }
+  if (itens.some(x => x.s === s)) { bip('dup'); flash('dup', s); return false; }
   itens.push({ s, t: Date.now() });
-  guardar(); desenhar(true); bip('ok'); flash('ok');
+  guardar(); desenhar(true); bip('ok'); flash('ok', s);
   return true;
 }
 
