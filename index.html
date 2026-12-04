@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Seriais">
+<meta name="theme-color" content="#0b0b0f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+<title>Leitor de seriais</title>
+</head>
+<body>
+<main>
+  <section id="cam" class="cam">
+    <video id="video" playsinline muted autoplay></video>
+    <div class="mira"></div>
+    <div id="flash" class="flash"></div>
+    <button id="iniciar" class="grande">Iniciar câmara</button>
+    <div id="aviso" class="aviso" hidden></div>
+  </section>
+
+  <section class="barra">
+    <div id="contador" class="contador">0 lidos</div>
+    <button id="lanterna" class="mini" hidden>Lanterna</button>
+    <button id="pausa" class="mini" hidden>Pausar</button>
+  </section>
+
+  <form id="manual" class="manual" autocomplete="off">
+    <input id="manualInput" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="Escrever serial à mão">
+    <button type="submit" class="mini">Juntar</button>
+  </form>
+
+  <ol id="lista" class="lista"></ol>
+  <p id="vazio" class="vazio">Ainda sem leituras. Aponta a câmara a um código.</p>
+</main>
+
+<footer class="acoes">
+  <button id="copiar">Copiar</button>
+  <button id="txt">TXT</button>
+  <button id="xlsx">Excel</button>
+  <button id="limpar" class="perigo">Limpar</button>
+</footer>
+<div id="toast" class="toast" hidden></div>
+
+<script src="lib/zxing.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
