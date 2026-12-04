@@ -28,19 +28,21 @@ function bip(tipo) {
   } catch {}
   haptico(tipo === 'ok' ? 1 : 3);
 }
+const ICO_OK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" pathLength="30"/></svg>';
+const ICO_X = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" pathLength="30"/></svg>';
 let fbT;
 function flash(tipo, serial) {
   const f = $('fb'), u = $('ultimo');
   const ok = tipo === 'ok';
   f.className = 'fb ' + tipo;
-  f.querySelector('.fb-ic').textContent = ok ? '✓' : '✕';
+  f.querySelector('.fb-ic').innerHTML = ok ? ICO_OK : ICO_X;
   f.querySelector('.fb-tt').textContent = ok ? 'LIDO' : 'JÁ LIDO';
   f.querySelector('.fb-sr').textContent = serial || '';
   void f.offsetWidth;                       // reinicia a animação
   f.className = 'fb ' + tipo + ' on';
   clearTimeout(fbT); fbT = setTimeout(() => { f.className = 'fb'; }, ok ? 600 : 1150);
   u.className = 'ultimo ' + tipo;
-  u.querySelector('.u-ic').textContent = ok ? '✓' : '✕';
+  u.querySelector('.u-ic').innerHTML = ok ? ICO_OK : ICO_X;
   u.querySelector('.u-lb').textContent = ok ? 'Último · lido' : 'Último · já estava na lista';
   $('uSerial').textContent = serial || '';
 }
@@ -65,7 +67,8 @@ function desenhar(novo) {
     li.children[3].onclick = () => { itens.splice(i, 1); guardar(); desenhar(); };
     ol.appendChild(li);
   }
-  $('contador').textContent = n + (n === 1 ? ' lido' : ' lidos');
+  const c = $('contador'); c.textContent = n; c.setAttribute('aria-label', n + (n === 1 ? ' lido' : ' lidos'));
+  if (novo) { c.classList.add('pop'); setTimeout(() => c.classList.remove('pop'), 180); }
   $('vazio').hidden = n > 0;
 }
 function adicionar(codigo) {
@@ -150,12 +153,15 @@ function ciclo() {
 
 $('iniciar').onclick = iniciar;
 $('pausa').onclick = () => {
-  pausado = !pausado; $('pausa').textContent = pausado ? 'Retomar' : 'Pausar';
+  pausado = !pausado;
+  $('pausa').innerHTML = '<svg><use href="#' + (pausado ? 'i-play' : 'i-pause') + '"/></svg>';
+  $('pausa').setAttribute('aria-label', pausado ? 'Retomar' : 'Pausar');
   pausado ? video.pause() : video.play();
 };
 let luz = false;
 $('lanterna').onclick = async () => {
   try { luz = !luz; await track.applyConstraints({ advanced: [{ torch: luz }] }); } catch { luz = false; }
+  $('lanterna').classList.toggle('lig', luz);
 };
 document.addEventListener('visibilitychange', async () => {
   if (document.visibilityState === 'visible' && ativo && stream && !stream.active) { ativo = false; iniciar(); }

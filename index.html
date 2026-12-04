@@ -7,7 +7,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Seriais">
-<meta name="theme-color" content="#0b0b0f">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-192.png">
@@ -15,43 +16,55 @@
 <title>Leitor de seriais</title>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-txt" viewBox="0 0 24 24"><path d="M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 3v5h5M8.5 13h7M8.5 17h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-xls" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M3.5 15h17M10 4.5v15" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 12.5h9l1-12.5M10 11v5M14 11v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2.5 5 13.5h6l-1 8 8-11h-6z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4.5" width="4" height="15" rx="1.2" fill="currentColor"/><rect x="14" y="4.5" width="4" height="15" rx="1.2" fill="currentColor"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.8v14.4a1 1 0 0 0 1.5.86l12-7.2a1 1 0 0 0 0-1.72l-12-7.2A1 1 0 0 0 7 4.8z" fill="currentColor"/></symbol>
+</svg>
+
 <main>
+  <header class="topo">
+    <h1>Seriais</h1>
+    <div id="contador" class="contador" aria-live="polite">0</div>
+  </header>
+
   <section id="cam" class="cam">
     <video id="video" playsinline muted autoplay></video>
-    <div class="mira"></div>
-    <button id="iniciar" class="grande">Iniciar câmara</button>
+    <div class="mira"><i></i><i></i><i></i><i></i></div>
+    <button id="iniciar" class="iniciar">Iniciar câmara</button>
     <div id="aviso" class="aviso" hidden></div>
+    <button id="pausa" class="vidro cam-btn esq" aria-label="Pausar" hidden><svg><use href="#i-pause"/></svg></button>
+    <button id="lanterna" class="vidro cam-btn dir" aria-label="Lanterna" hidden><svg><use href="#i-bolt"/></svg></button>
   </section>
 
   <section id="ultimo" class="ultimo">
-    <div class="u-ic">·</div>
+    <div class="u-ic"></div>
     <div class="u-tx"><div class="u-lb">Último</div><div id="uSerial" class="u-sr" aria-live="assertive">à espera…</div></div>
   </section>
 
-  <section class="barra">
-    <div id="contador" class="contador">0 lidos</div>
-    <button id="lanterna" class="mini" hidden>Lanterna</button>
-    <button id="pausa" class="mini" hidden>Pausar</button>
-  </section>
-
   <form id="manual" class="manual" autocomplete="off">
-    <input id="manualInput" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="Escrever serial à mão">
-    <button type="submit" class="mini">Juntar</button>
+    <input id="manualInput" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="Escrever serial à mão" enterkeyhint="done">
+    <button type="submit" class="juntar">Juntar</button>
   </form>
 
   <ol id="lista" class="lista"></ol>
-  <p id="vazio" class="vazio">Ainda sem leituras. Aponta a câmara a um código.</p>
+  <p id="vazio" class="vazio">Aponta a câmara a um código.<br>Cada leitura entra aqui, uma por linha.</p>
 </main>
 
-<footer class="acoes">
-  <button id="copiar">Copiar</button>
-  <button id="txt">TXT</button>
-  <button id="xlsx">Excel</button>
-  <button id="limpar" class="perigo">Limpar</button>
-</footer>
+<nav class="acoes vidro" aria-label="Ações">
+  <button id="copiar"><svg><use href="#i-copy"/></svg><span>Copiar</span></button>
+  <button id="txt"><svg><use href="#i-txt"/></svg><span>TXT</span></button>
+  <button id="xlsx"><svg><use href="#i-xls"/></svg><span>Excel</span></button>
+  <button id="limpar" class="perigo"><svg><use href="#i-trash"/></svg><span>Limpar</span></button>
+</nav>
+
 <div id="fb" class="fb" aria-hidden="true"><div class="fb-ic"></div><div class="fb-tt"></div><div class="fb-sr"></div></div>
 <label id="hapt" class="hapt" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label>
-<div class="versao">v4</div>
+<div class="versao">v5</div>
 <div id="toast" class="toast" hidden></div>
 
 <script src="lib/zxing.min.js"></script>
